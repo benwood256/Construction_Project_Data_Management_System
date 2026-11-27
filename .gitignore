@@ -1,0 +1,10 @@
+# Compiled Java files
+out/
+*.class
+
+# Emacs backup files
+*~
+\#*\#
+
+# Temporary files
+*.tmp
