@@ -1,0 +1,30 @@
+# This file automates the setup & running of the MariaDB database & JDBC.java file
+# It connects the MariaDB database & Java file so they can work together
+services:
+  database:
+    image: mariadb:11
+    container_name: poise-database
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpassword
+      MARIADB_DATABASE: poisePMS
+      MARIADB_USER: poise_user
+      MARIADB_PASSWORD: poise_password
+    volumes:
+      - database_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: benwood256/construction_project_data_management_system:latest
+    depends_on:
+      database:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    
+volumes:
+  database_data:

@@ -129,6 +129,59 @@ PoisePMS/
    java -cp "out:lib/mariadb-java-client-3.5.10.jar" JDBC.JDBC
    ```
 
+## Docker Setup
+
+The project can also be run using Docker and Docker Compose. This automatically creates the MariaDB database, imports the database schema and starts the Java application. You can't create your own username or password, it automatically creates them for you.
+
+### Dependencies
+- Docker
+- Docker Compose
+
+### Running the Application
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/benwood256/Construction_Project_Data_Management_System.git
+   cd Construction_Project_Data_Management_System
+   ```
+
+2. Start the MariaDB database:
+
+   ```bash
+   docker compose up -d database
+   ```
+
+3. Run the Java application interactively:
+
+   ```bash
+   docker compose run --rm app
+   ```
+
+4. Enter the following database connection details when prompted:
+
+   | Setting | Value |
+   |---|---|
+   | Database URL | `jdbc:mariadb://database:3306/poisePMS` |
+   | Username | `poise_user` |
+   | Password | `poise_password` |
+
+### Stopping the Containers
+
+To stop and remove the containers:
+
+```bash
+docker compose down
+```
+
+Database information is stored in a Docker volume, so project data persists when the containers are stopped.
+
+### Docker Hub
+
+The application image is available on Docker Hub:
+
+[benwood256/construction_project_data_management_system](https://hub.docker.com/r/benwood256/construction_project_data_management_system)
+
 ## Usage
 
 * Launch the application using the run command provided above.

@@ -1,14 +1,17 @@
-# Use Java 11 image
-FROM eclipse-temurin:17
+# java 17
+FROM eclipse-temurin:17-jdk
 
-# Set working directory
+# sets working directory (i.e. these files)
 WORKDIR /app
 
-# Copy project files
-COPY . /app
+# copies java source files
+COPY src/ /app/src/
 
-# Compile Java files
-RUN javac -d . JDBC.java
+# copies MariaDB JDBC driver
+COPY lib/ /app/lib/
 
-# Executes Main class
-CMD ["java", "task_19.JDBC"]
+# compiles Java file
+RUN javac -cp "lib/mariadb-java-client-3.5.10.jar" -d out src/JDBC.java
+
+# Runs application
+CMD ["java", "-cp", "out:lib/mariadb-java-client-3.5.10.jar", "JDBC.JDBC"]

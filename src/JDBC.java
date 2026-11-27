@@ -22,7 +22,9 @@ public class JDBC {
 			// Keep requesting database details until successfully connected
 			while (connection == null) {
 
-				System.out.print("Enter your database URL (i.e. jdbc:mariadb://localhost:3306/poisePMS)\n");
+				System.out.print("Enter your database URL");
+				System.out.print("Local machine -> jdbc:mariadb://localhost:3306/poisePMS");
+				System.out.print("Docker image  -> jdbc:mariadb://database:3306/poisePMS\n");
 				String url = input.nextLine();
 
 				if (!url.startsWith("jdbc:mariadb://")) {
