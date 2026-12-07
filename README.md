@@ -131,11 +131,55 @@ PoisePMS/
 
 ## Docker Setup
 
-The project can also be run using Docker and Docker Compose. This automatically creates the MariaDB database, imports the database schema and starts the Java application. You can't create your own username or password, it automatically creates them for you.
+The project can also be run using Docker and Docker Compose. This automatically downloads the required Docker images, creates the MariaDB database, imports the database schema and starts the Java application.
+
+The database username and password are automatically configured using the credentials specified in the Docker Compose file.
 
 ### Dependencies
+
+- Git
 - Docker
 - Docker Compose
+
+The Java Development Kit (JDK), MariaDB Server and MariaDB JDBC Driver do not need to be installed separately when running the application using Docker.
+
+### Preparing Docker
+
+Ensure Docker is installed and running before starting the application.
+
+Verify that Docker and Docker Compose are installed:
+
+```bash
+docker --version
+docker compose version
+```
+
+**Windows and macOS**
+
+Start Docker Desktop and ensure the Docker Engine is running.
+
+**Linux (systemd-based distributions)**
+
+Start the Docker service in the background:
+
+```bash
+sudo systemctl start docker
+```
+
+Optionally, configure Docker to start automatically when the operating system boots:
+
+```bash
+sudo systemctl enable docker
+```
+
+If you encounter a Docker permission error, you can add your user to the Docker group:
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+Note: Membership of the Docker group grants root-level privileges. Alternatively, Docker commands can be executed using `sudo`.
 
 ### Running the Application
 
@@ -143,28 +187,59 @@ The project can also be run using Docker and Docker Compose. This automatically 
 
    ```bash
    git clone https://github.com/benwood256/Construction_Project_Data_Management_System.git
+   ```
+
+2. Navigate into the project directory:
+
+   ```bash
    cd Construction_Project_Data_Management_System
    ```
 
-2. Start the MariaDB database:
+3. Ensure the database schema file has readable permissions (Linux and macOS only):
+
+   ```bash
+   chmod 644 database/schema.sql
+   ```
+
+   This allows the MariaDB container to read the SQL file during database initialisation. The Docker Compose configuration also includes SELinux-compatible volume labelling for distributions such as Fedora.
+
+4. Start the MariaDB database in the background:
 
    ```bash
    docker compose up -d database
    ```
 
-3. Run the Java application interactively:
+   The `-d` flag runs the container in detached mode, allowing you to continue using the terminal.
+
+   On the first launch, MariaDB automatically creates the database, configures the database user and imports the database schema.
+
+5. Check the database container status:
+
+   ```bash
+   docker compose ps
+   ```
+
+   The database container should eventually display a healthy status.
+
+6. Run the Java application interactively:
 
    ```bash
    docker compose run --rm app
    ```
 
-4. Enter the following database connection details when prompted:
+   Docker Compose waits for the database to become healthy before starting the Java application.
+
+   The `--rm` flag automatically removes the application container when the program exits.
+
+7. Enter the following database connection details when prompted:
 
    | Setting | Value |
    |---|---|
    | Database URL | `jdbc:mariadb://database:3306/poisePMS` |
    | Username | `poise_user` |
    | Password | `poise_password` |
+
+   These credentials are predefined for local development and demonstration purposes.
 
 ### Stopping the Containers
 
@@ -174,7 +249,70 @@ To stop and remove the containers:
 docker compose down
 ```
 
-Database information is stored in a Docker volume, so project data persists when the containers are stopped.
+Database information is stored in a persistent Docker volume, so project data is retained when the containers are stopped or removed.
+
+### Restarting the Application
+
+To restart the application using the existing database:
+
+```bash
+docker compose up -d database
+docker compose run --rm app
+```
+
+### Updating the Application
+
+To download the latest version of the Java application from Docker Hub:
+
+```bash
+docker compose pull app
+```
+
+Then run the application:
+
+```bash
+docker compose run --rm app
+```
+
+### Troubleshooting
+
+**Docker daemon is not running**
+
+Ensure Docker Desktop is running on Windows or macOS, or start the Docker service on Linux:
+
+```bash
+sudo systemctl start docker
+```
+
+**Database container fails to start**
+
+Inspect the MariaDB container logs:
+
+```bash
+docker compose logs database
+```
+
+**Database schema permission denied**
+
+On Linux or macOS, ensure the database schema file has readable permissions:
+
+```bash
+chmod 644 database/schema.sql
+```
+
+**Database tables do not exist**
+
+If database initialisation was interrupted or unsuccessful, MariaDB may retain a partially initialised database.
+
+To completely reset the database and reimport the schema:
+
+```bash
+docker compose down -v
+docker compose up -d database
+docker compose run --rm app
+```
+
+**Warning:** The `-v` flag permanently removes the existing database volume and all stored database information. Only perform this step if the existing data is no longer required.
 
 ### Docker Hub
 
